@@ -1,0 +1,11 @@
+# libprisma (Nanogram fork) changelog
+
+Branch `nanogram`, shared by Nanogram for iOS, macOS and Android. Base: Telegram's 94640c6. Newest first.
+
+## Unreleased
+
+- `apple/Syntaxer.{h,mm}`: one iOS and macOS highlighter glue, with both theme and init variants.
+- `generate.js`: `PRISMA_JOIN_ALIASES=1` writes all aliases; the default is unchanged.
+- Searches give up after two budget overruns and stop the tokenizing; the embedded-language pass cannot throw.
+- Each regex search is bounded by a move budget; grammar and pattern pointers do not outlive the tree.
+- `tokenize()` can report `TokenizeStats` and take `TokenizeLimits`.
