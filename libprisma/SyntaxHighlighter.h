@@ -26,13 +26,31 @@ struct RematchOptions
     int j;
 };
 
+struct TokenizeStats
+{
+    size_t searches = 0;
+    size_t maxDepth = 0;
+    bool depthLimited = false;
+    bool budgetExhausted = false;
+};
+
+struct TokenizeLimits
+{
+    size_t searchesPerByte;
+    size_t searchesAtLeast;
+};
+
 class SyntaxHighlighter
 {
 public:
+    static constexpr size_t kMaxTokenizeDepth = 32;
+    static constexpr size_t kSearchesPerByte = 64;
+    static constexpr size_t kSearchesAtLeast = 1024;
+
     SyntaxHighlighter(const std::string& languages);
 
     // Safe to call from several threads at once.
-    TokenList tokenize(const std::string& text, const std::string& language) const;
+    TokenList tokenize(const std::string& text, const std::string& language, TokenizeStats* stats = nullptr, const TokenizeLimits* limits = nullptr) const;
 
     std::map<std::string, std::string> languages() const;
 
@@ -70,6 +88,9 @@ private:
     {
         int depth = 0;
         size_t searchesLeft = 0;
+        size_t searchesBudget = 0;
+        size_t maxDepth = 0;
+        bool depthLimited = false;
 
         // Those of the text being tokenized are the ones from searchesFrom on. A nested
         // tokenize, of another text, stacks its own above them and drops them when it returns.

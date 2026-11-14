@@ -10,7 +10,7 @@ SyntaxHighlighter::SyntaxHighlighter(const std::string& path)
     m_tree->load(path);
 }
 
-TokenList SyntaxHighlighter::tokenize(const std::string& text, const std::string& language) const
+TokenList SyntaxHighlighter::tokenize(const std::string& text, const std::string& language, TokenizeStats* stats, const TokenizeLimits* limits) const
 {
     const Grammar* grammar = m_tree->find(language);
     const Grammar* fixed = nullptr;
@@ -57,14 +57,21 @@ TokenList SyntaxHighlighter::tokenize(const std::string& text, const std::string
     // Code takes under 8 regex searches a byte in every language measured. A text that makes the
     // rematching superlinear runs out instead, at the same point on every device, and keeps
     // the tokens found until then.
-    constexpr size_t kSearchesPerByte = 64;
-    constexpr size_t kSearchesAtLeast = 1024;
-
     const Grammar* named = nullptr;
     State state;
-    state.searchesLeft = kSearchesPerByte * text.size() + kSearchesAtLeast;
+    const size_t perByte = limits ? limits->searchesPerByte : kSearchesPerByte;
+    const size_t atLeast = limits ? limits->searchesAtLeast : kSearchesAtLeast;
+    state.searchesBudget = perByte * text.size() + atLeast;
+    state.searchesLeft = state.searchesBudget;
     TokenList tokenList = tokenize(state, text, grammar);
     highlightEmbedded(state, tokenList, 0, text, fixed, named);
+    if (stats)
+    {
+        stats->searches = state.searchesBudget - state.searchesLeft;
+        stats->maxDepth = state.maxDepth;
+        stats->depthLimited = state.depthLimited;
+        stats->budgetExhausted = state.searchesLeft == 0;
+    }
     return tokenList;
 }
 
@@ -276,9 +283,9 @@ TokenList SyntaxHighlighter::tokenize(State& state, std::string_view text, const
     // Grammars may include themselves through "inside" (for example
     // brightscript directive-statement -> expression -> brightscript),
     // which can recurse on the same text forever and overflow the stack.
-    constexpr auto kMaxDepth = 32;
-    if (state.depth >= kMaxDepth)
+    if (state.depth >= static_cast<int>(kMaxTokenizeDepth))
     {
+        state.depthLimited = true;
         return TokenList(text);
     }
     struct DepthGuard
@@ -287,6 +294,7 @@ TokenList SyntaxHighlighter::tokenize(State& state, std::string_view text, const
         DepthGuard(int& depth) : depth(++depth) {}
         ~DepthGuard() { --depth; }
     } guard(state.depth);
+    state.maxDepth = std::max(state.maxDepth, static_cast<size_t>(state.depth));
 
     const size_t searchesFrom = state.searchesFrom;
     state.searchesFrom = state.searches.size();
