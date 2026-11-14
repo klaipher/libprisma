@@ -64,7 +64,13 @@ TokenList SyntaxHighlighter::tokenize(const std::string& text, const std::string
     state.searchesBudget = perByte * text.size() + atLeast;
     state.searchesLeft = state.searchesBudget;
     TokenList tokenList = tokenize(state, text, grammar);
-    highlightEmbedded(state, tokenList, 0, text, fixed, named);
+    try
+    {
+        highlightEmbedded(state, tokenList, 0, text, fixed, named);
+    }
+    catch (...)
+    {
+    }
     if (stats)
     {
         stats->searches = state.searchesBudget - state.searchesLeft;
@@ -311,6 +317,25 @@ TokenList SyntaxHighlighter::tokenize(State& state, std::string_view text, const
     return tokenList;
 }
 
+// A search that gives up found nothing, so that one pattern goes without and the others still get
+// their tokens. Giving up is the longest a search can take, so it happens only so many times
+// before the tokenizing stops.
+bool SyntaxHighlighter::search(State& state, const Pattern& pattern, size_t pos, std::string_view text, size_t& start, size_t& length, size_t& lookbehindLength) const
+{
+    try
+    {
+        return pattern.search(pos, text, start, length, lookbehindLength);
+    }
+    catch (...)
+    {
+        if (--state.searchesToGiveUp == 0)
+        {
+            state.searchesLeft = 0;
+        }
+        return false;
+    }
+}
+
 std::string_view SyntaxHighlighter::matchGreedy(State& state, const Pattern& pattern, bool& success, size_t& pos, std::string_view text) const
 {
     const auto end = state.searches.end();
@@ -325,7 +350,7 @@ std::string_view SyntaxHighlighter::matchGreedy(State& state, const Pattern& pat
 
         --state.searchesLeft;
         search->from = pos;
-        search->found = pattern.search(pos, text, search->start, search->length, search->lookbehind);
+        search->found = this->search(state, pattern, pos, text, search->start, search->length, search->lookbehind);
     }
 
     success = search->found;
@@ -437,12 +462,15 @@ void SyntaxHighlighter::matchGrammar(State& state, std::string_view text, TokenL
                 else
                 {
                     --state.searchesLeft;
-                    matchIndex = 0;
-                    match = pattern.match(matchSuccess, matchIndex, str);
-                    if (!matchSuccess)
+                    size_t start, length, lookbehindLength;
+                    if (!search(state, pattern, 0, str, start, length, lookbehindLength))
                     {
                         continue;
                     }
+
+                    // change the match to remove the text matched by the Prism lookbehind group
+                    matchIndex = start + lookbehindLength;
+                    match = str.substr(matchIndex, length - lookbehindLength);
                 }
 
                 auto from = matchIndex;
