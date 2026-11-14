@@ -23,6 +23,10 @@ target_include_directories(prisma PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libprisma>
 )
 target_link_libraries(prisma PUBLIC Boost::regex)
+# BudgetedPosition expects this limit. Boost's default is lower, so long matches would give up early
+# and the highlighter would colour less of a long code block. A build that does not use CMake must
+# define it too (iOS BUILD copts, the macOS CodeSyntax target).
+target_compile_definitions(prisma PUBLIC BOOST_REGEX_MAX_BLOCKS=1536)
 
 install(TARGETS prisma)
 install(FILES
