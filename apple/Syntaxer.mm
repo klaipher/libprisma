@@ -103,7 +103,7 @@ static NSString* stringToNSString(const std::string& cppString) {
     return [self initWithDark:dark textColor:textColor textFont:textFont italicFont:italicFont mediumFont:mediumFont themeKeys:nil];
 }
 
--(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(nullable NSDictionary<NSString *, SyntaxerColor *> *)colors {
+-(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(NSDictionary<NSString *, SyntaxerColor *> *)colors {
     if (self = [super init]) {
         _dark = dark;
         _textColor = textColor;

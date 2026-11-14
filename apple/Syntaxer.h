@@ -14,7 +14,9 @@ typedef UIColor SyntaxerColor;
 typedef UIFont SyntaxerFont;
 #endif
 
-NS_ASSUME_NONNULL_BEGIN
+// No nullability annotations, as in both original headers: Swift imports these initializers and
+// `syntax:` as implicitly unwrapped, and callers use `guard let` / `!` on them. iOS -init returns nil
+// when grammars.dat is missing.
 
 @interface SyntaxterTheme : NSObject
 @property (nonatomic, assign) BOOL dark;
@@ -23,11 +25,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) SyntaxerFont *italicFont;
 @property (nonatomic, strong) SyntaxerFont *mediumFont;
 // Token colours by Prism type or alias. Nil uses the built-in light or dark palette, by `dark`.
-@property (nonatomic, strong, nullable) NSDictionary<NSString *, SyntaxerColor *> *colors;
+@property (nonatomic, strong) NSDictionary<NSString *, SyntaxerColor *> *colors;
 // The built-in palettes (iOS).
 -(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont;
 // The caller's palette (macOS).
--(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(nullable NSDictionary<NSString *, SyntaxerColor *> *)colors;
+-(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(NSDictionary<NSString *, SyntaxerColor *> *)colors;
 @end
 
 @interface Syntaxer : NSObject
@@ -37,5 +39,3 @@ NS_ASSUME_NONNULL_BEGIN
 -(id)init:(NSData *)grammar;
 -(NSAttributedString *)syntax:(NSString *)code language:(NSString *)language theme:(SyntaxterTheme *)theme;
 @end
-
-NS_ASSUME_NONNULL_END
