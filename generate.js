@@ -5,6 +5,8 @@ const components = require('prismjs/components.js')
 
 global.Prism = Prism
 
+const JOIN_ALIASES = process.env.PRISMA_JOIN_ALIASES === '1'
+
 const SCRIPTS = {}
 const include = function (src) {
     // Some black magic of eval. Load the script from src to global scope. Source: https://stackoverflow.com/a/23699187/17140794
@@ -302,7 +304,10 @@ async function generate() {
 
                 //alias = Array.isArray(alias) ? alias : [alias];
                 //alias = alias.join('/')
-                alias = Array.isArray(alias) ? alias[0] : alias;
+                // Apple's Syntaxer looks a colour up by the whole alias string, so it needs the first
+                // alias. PRISMA_JOIN_ALIASES=1 keeps every Prism CSS class, space-separated, in the
+                // same field, for a reader that resolves each class itself (Android).
+                alias = Array.isArray(alias) ? (JOIN_ALIASES ? alias.join(' ') : alias[0]) : alias;
 
                 var pattern = patternObj.pattern || patternObj;
                 var patternStr = sanitize(pattern.toString())
