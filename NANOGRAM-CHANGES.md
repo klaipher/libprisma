@@ -21,8 +21,7 @@ used by Nanogram for iOS, macOS and Android. History: [CHANGELOG.md](CHANGELOG.m
 
 ### Grammar generation
 - What: `PRISMA_JOIN_ALIASES=1 npm start` writes every Prism alias into the alias field, space-separated. Default
-  output is unchanged. Android's `generate_prisma_grammars.sh` does NOT set the variable yet (it runs plain `npm start`):
-  the Android integrator must run it with `PRISMA_JOIN_ALIASES=1`, and the regenerated `assets/grammars.dat` must equal
-  the current one, or `PrismaTokenStyles` loses the extra CSS classes. (Commit 582628c says the script sets it; that was wrong.)
+  output is unchanged. The Nanogram Android build sets the variable in its `generate_prisma_grammars.sh`; the regenerated
+  `assets/grammars.dat` must equal the committed one, or `PrismaTokenStyles` loses the extra CSS classes.
 - Where: `generate.js`.
 - Upstream: no.
