@@ -4,6 +4,8 @@ Branch `nanogram`, shared by Nanogram for iOS, macOS and Android. Base: Telegram
 
 ## Unreleased
 
+- CMake: the `prisma` target defines `BOOST_REGEX_MAX_BLOCKS=1536`.
+- `apple/Syntaxer.h`: no nullability annotations (as both originals), so Swift callers compile unchanged.
 - `apple/Syntaxer.{h,mm}`: one iOS and macOS highlighter glue, with both theme and init variants.
 - `generate.js`: `PRISMA_JOIN_ALIASES=1` writes all aliases; the default is unchanged.
 - Searches give up after two budget overruns and stop the tokenizing; the embedded-language pass cannot throw.
