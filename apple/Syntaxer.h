@@ -37,5 +37,6 @@ typedef UIFont SyntaxerFont;
 -(id)init;
 // The contents of grammars.dat.
 -(id)init:(NSData *)grammar;
+// Nil when the code or the language has no UTF-8 form (a lone surrogate). Swift callers must not force-unwrap it.
 -(NSAttributedString *)syntax:(NSString *)code language:(NSString *)language theme:(SyntaxterTheme *)theme;
 @end

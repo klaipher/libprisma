@@ -4,6 +4,7 @@ Branch `nanogram`, shared by Nanogram for iOS, macOS and Android. Base: Telegram
 
 ## Unreleased
 
+- `apple/Syntaxer.mm`: `syntax:` returns nil when the code or language has no UTF-8 form (a lone surrogate) instead of building a `std::string` from NULL. Telegram-iOS 13.5's edit to its vendored copy.
 - CMake: the `prisma` target defines `BOOST_REGEX_MAX_BLOCKS=1536`.
 - `apple/Syntaxer.h`: no nullability annotations (as both originals), so Swift callers compile unchanged.
 - `apple/Syntaxer.{h,mm}`: one iOS and macOS highlighter glue, with both theme and init variants.

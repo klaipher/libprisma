@@ -16,6 +16,8 @@ used by Nanogram for iOS, macOS and Android. History: [CHANGELOG.md](CHANGELOG.m
 ### Apple glue
 - Note: the header has no nullability annotations, like both originals, so Swift keeps importing the initializers and `syntax:` as implicitly unwrapped.
 - What: `apple/Syntaxer.{h,mm}`, one Objective-C++ highlighter for iOS and macOS (replaces the two copies).
+- What: `syntax:` returns nil when the code or the language has no UTF-8 form (a lone surrogate), where it used to
+  build a `std::string` from NULL. Swift callers must not force-unwrap the result.
 - Where: `apple/`.
 - Upstream: no (Apple-only).
 
