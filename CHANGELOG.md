@@ -4,6 +4,7 @@ Branch `nanogram`, shared by Nanogram for iOS, macOS and Android. Base: Telegram
 
 ## Unreleased
 
+- `TokenizeStats` reports `searchesFailed` (searches that threw and found nothing) and `interrupted` (an exception stopped a text's tokenizing early), so a host can treat anything short of a full highlight as a failure. Nanogram for macOS's code highlight service does, as Telegram's macOS `PRISMA_PROPAGATE_HIGHLIGHT_FAILURE` (eabb829) does with exceptions; iOS and Android ignore the new fields.
 - `apple/Syntaxer.mm`: `syntax:` returns nil when the code or language has no UTF-8 form (a lone surrogate) instead of building a `std::string` from NULL. Telegram-iOS 13.5's edit to its vendored copy.
 - CMake: the `prisma` target defines `BOOST_REGEX_MAX_BLOCKS=1536`.
 - `apple/Syntaxer.h`: no nullability annotations (as both originals), so Swift callers compile unchanged.

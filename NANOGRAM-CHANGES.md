@@ -9,6 +9,10 @@ used by Nanogram for iOS, macOS and Android. History: [CHANGELOG.md](CHANGELOG.m
   specialization keeps nested repeats from going cubic. Grammar and pattern pointers hold the tree weakly.
   `tokenize()` can report its work (`TokenizeStats`) and take its own limits (`TokenizeLimits`), next to upstream's
   per-byte search budget and depth cap, which stay.
+- Note: Telegram's macOS build (eabb829) adds `PRISMA_HIGHLIGHT_TIMEOUT_MS` and `PRISMA_PROPAGATE_HIGHLIGHT_FAILURE`,
+  which make a timeout, the depth cap or a failed search throw out of `tokenize()`. This fork has no wall-clock timeout
+  and keeps `tokenize()` non-throwing; `TokenizeStats` reports the same events instead (`depthLimited`,
+  `budgetExhausted`, `searchesFailed`, `interrupted`), and the macOS highlight service fails on any of them.
 - Where: `libprisma/Highlight.h`, `libprisma/Highlight.cpp`, `libprisma/SyntaxHighlighter.{h,cpp}`.
 - Upstream: no. The CMake target defines `BOOST_REGEX_MAX_BLOCKS=1536` (PUBLIC). Builds that do not use CMake (iOS BUILD
   copts, macOS CodeSyntax target) must define it too, or long code blocks are highlighted less.

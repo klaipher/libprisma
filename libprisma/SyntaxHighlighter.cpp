@@ -70,6 +70,7 @@ TokenList SyntaxHighlighter::tokenize(const std::string& text, const std::string
     }
     catch (...)
     {
+        state.interrupted = true;
     }
     if (stats)
     {
@@ -77,6 +78,8 @@ TokenList SyntaxHighlighter::tokenize(const std::string& text, const std::string
         stats->maxDepth = state.maxDepth;
         stats->depthLimited = state.depthLimited;
         stats->budgetExhausted = state.searchesLeft == 0;
+        stats->searchesFailed = state.searchesFailed;
+        stats->interrupted = state.interrupted;
     }
     return tokenList;
 }
@@ -309,6 +312,7 @@ TokenList SyntaxHighlighter::tokenize(State& state, std::string_view text, const
     try {
         matchGrammar(state, text, tokenList, grammar, tokenList.head, 0, nullptr);
     } catch (...) {
+        state.interrupted = true;
     }
 
     state.searches.resize(state.searchesFrom);
@@ -328,6 +332,7 @@ bool SyntaxHighlighter::search(State& state, const Pattern& pattern, size_t pos,
     }
     catch (...)
     {
+        ++state.searchesFailed;
         if (--state.searchesToGiveUp == 0)
         {
             state.searchesLeft = 0;

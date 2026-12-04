@@ -32,6 +32,10 @@ struct TokenizeStats
     size_t maxDepth = 0;
     bool depthLimited = false;
     bool budgetExhausted = false;
+    // Searches that threw (a pattern the regex engine rejects or that ran out of moves) and so found nothing.
+    size_t searchesFailed = 0;
+    // An exception stopped the tokenizing of a text early; the tokens found until then are kept.
+    bool interrupted = false;
 };
 
 struct TokenizeLimits
@@ -92,6 +96,8 @@ private:
         size_t searchesBudget = 0;
         size_t maxDepth = 0;
         bool depthLimited = false;
+        size_t searchesFailed = 0;
+        bool interrupted = false;
 
         // Those of the text being tokenized are the ones from searchesFrom on. A nested
         // tokenize, of another text, stacks its own above them and drops them when it returns.
