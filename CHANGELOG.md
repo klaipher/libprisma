@@ -4,6 +4,8 @@ Branch `nanogram`, shared by Nanogram for iOS, macOS and Android. Base: Telegram
 
 ## Unreleased
 
+- Merged Telegram's 4ecbce0 (2026-12-26, r1226; nine commits, no conflicts): Prism's grammars are taken unchanged, with every language (`grammars.dat` regenerated; the rewrites dropped were for java.util.regex only), and a Rust engine with a C interface is added in `rust/`. Our apps still build the C++ engine in `libprisma/`; nothing of `rust/` is compiled.
+
 - Merged Telegram's eabb829 (opt-in `PRISMA_HIGHLIGHT_TIMEOUT_MS` and `PRISMA_PROPAGATE_HIGHLIGHT_FAILURE` in `SyntaxHighlighter.cpp`) taking our side of the conflict: we have no wall-clock timeout; the search budget and `TokenizeStats` (`budgetExhausted`, `depthLimited`, `interrupted`, `searchesFailed`) are the failure signal. Telegram's macros are not defined here.
 - `TokenizeStats` reports `searchesFailed` (searches that threw and found nothing) and `interrupted` (an exception stopped a text's tokenizing early), so a host can treat anything short of a full highlight as a failure. Nanogram for macOS's code highlight service does, as Telegram's macOS `PRISMA_PROPAGATE_HIGHLIGHT_FAILURE` (eabb829) does with exceptions; iOS and Android ignore the new fields.
 - `apple/Syntaxer.mm`: `syntax:` returns nil when the code or language has no UTF-8 form (a lone surrogate) instead of building a `std::string` from NULL. Telegram-iOS 13.5's edit to its vendored copy.

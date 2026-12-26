@@ -1,6 +1,6 @@
 # How this libprisma differs from Telegram's
 
-Upstream: https://github.com/TelegramMessenger/libprisma. Base: 94640c6 ("Update grammars"). Ours: branch `nanogram`,
+Upstream: https://github.com/TelegramMessenger/libprisma. Base: 94640c6 ("Update grammars"), upstream merged up to 4ecbce0 (2026-12-26). Ours: branch `nanogram`,
 used by Nanogram for iOS, macOS and Android. History: [CHANGELOG.md](CHANGELOG.md).
 
 ### Bounded tokenizing
