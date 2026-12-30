@@ -15,7 +15,8 @@ typedef UIFont SyntaxerFont;
 #endif
 
 // Nullability says what can be nil: `-init` (grammars.dat missing) and `syntax:` (no UTF-8 form). Everything else is
-// non-null, so Swift sees plain and optional types, not implicitly unwrapped ones.
+// non-null, so Swift sees plain and optional types, not implicitly unwrapped ones. Only the theme's initializers stay
+// unspecified: they never return nil, but a client binds their result with `if let`, which a non-null one refuses.
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -28,9 +29,9 @@ NS_ASSUME_NONNULL_BEGIN
 // Token colours by Prism type or alias. Nil uses the built-in light or dark palette, by `dark`.
 @property (nonatomic, strong) NSDictionary<NSString *, SyntaxerColor *> * _Nullable colors;
 // The built-in palettes (iOS).
--(instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont;
+-(null_unspecified instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont;
 // The caller's palette (macOS).
--(instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(nullable NSDictionary<NSString *, SyntaxerColor *> *)colors;
+-(null_unspecified instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(nullable NSDictionary<NSString *, SyntaxerColor *> *)colors;
 @end
 
 @interface Syntaxer : NSObject

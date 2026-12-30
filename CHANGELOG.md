@@ -4,7 +4,7 @@ Branch `nanogram`, shared by Nanogram for iOS, macOS and Android. Base: Telegram
 
 ## Unreleased
 
-- `apple/Syntaxer.h` has nullability (2026-12-30): `-init` and `syntax:` can be nil, everything else cannot, so Swift sees `Syntaxer?` and `NSAttributedString?` instead of implicitly unwrapped values, and `SyntaxterTheme`'s initializers are not failable. A caller that wrote `guard let` on a theme initializer no longer compiles.
+- `apple/Syntaxer.h` has nullability (2026-12-30): `-init` and `syntax:` can be nil, everything else cannot, so Swift sees `Syntaxer?` and `NSAttributedString?` instead of implicitly unwrapped values. `SyntaxterTheme`'s initializers never return nil but stay unspecified, so a client that binds their result with `if let` still compiles.
 
 - Merged Telegram's 4ecbce0 (2026-12-26, r1226; nine commits, no conflicts): Prism's grammars are taken unchanged, with every language (`grammars.dat` regenerated; the rewrites dropped were for java.util.regex only), and a Rust engine with a C interface is added in `rust/`. Our apps still build the C++ engine in `libprisma/`; nothing of `rust/` is compiled.
 
