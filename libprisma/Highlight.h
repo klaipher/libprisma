@@ -254,8 +254,9 @@ public:
         if (pos > 0)
         {
             // A search from JavaScript's lastIndex sees the text before it: ^ does not match
-            // there, and \b and lookbehinds read the character before.
-            flags |= boost::regex_constants::match_prev_avail;
+            // there, and \b and lookbehinds read the character before. A ^ without the m flag is
+            // the start of the buffer to Boost, which only match_not_bob takes away.
+            flags |= boost::regex_constants::match_prev_avail | boost::regex_constants::match_not_bob;
         }
         if (!boost::regex_search(BudgetedPosition(text.data() + pos, &budget), BudgetedPosition(text.data() + text.size(), &budget), m, m_regex, flags))
         {
