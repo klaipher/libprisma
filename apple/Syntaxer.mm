@@ -99,11 +99,11 @@ static NSString* stringToNSString(const std::string& cppString) {
 
 @implementation SyntaxterTheme
 
--(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont {
+-(instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont {
     return [self initWithDark:dark textColor:textColor textFont:textFont italicFont:italicFont mediumFont:mediumFont themeKeys:nil];
 }
 
--(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(NSDictionary<NSString *, SyntaxerColor *> *)colors {
+-(instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(NSDictionary<NSString *, SyntaxerColor *> *)colors {
     if (self = [super init]) {
         _dark = dark;
         _textColor = textColor;
@@ -188,7 +188,7 @@ static Brush *makeBrush(std::string alias, std::string type, SyntaxterTheme * th
 @end
 
 @implementation Syntaxer
--(id)init {
+-(instancetype)init {
     NSString *path = [[[[NSBundle bundleForClass:[self class]] bundlePath] stringByAppendingPathComponent:@"LibprismaBundle.bundle"] stringByAppendingPathComponent:@"grammars.dat"];
     NSData *grammar = [NSData dataWithContentsOfFile:path];
     if (grammar == nil) {
@@ -197,7 +197,7 @@ static Brush *makeBrush(std::string alias, std::string type, SyntaxterTheme * th
     return [self init:grammar];
 }
 
--(id)init:(NSData *)grammar {
+-(instancetype)init:(NSData *)grammar {
     if (self = [super init]) {
         std::string text = dataToString(grammar);
         _m_highlighter = std::make_shared<SyntaxHighlighter>(text);

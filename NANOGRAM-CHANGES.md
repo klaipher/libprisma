@@ -18,7 +18,7 @@ used by Nanogram for iOS, macOS and Android. History: [CHANGELOG.md](CHANGELOG.m
   copts, macOS CodeSyntax target) must define it too, or long code blocks are highlighted less.
 
 ### Apple glue
-- Note: the header has no nullability annotations, like both originals, so Swift keeps importing the initializers and `syntax:` as implicitly unwrapped.
+- Note: the header is annotated: `-init` and `syntax:` are nullable, the rest is non-null (Swift sees plain and optional types).
 - What: `apple/Syntaxer.{h,mm}`, one Objective-C++ highlighter for iOS and macOS (replaces the two copies).
 - What: `syntax:` returns nil when the code or the language has no UTF-8 form (a lone surrogate), where it used to
   build a `std::string` from NULL. Swift callers must not force-unwrap the result.

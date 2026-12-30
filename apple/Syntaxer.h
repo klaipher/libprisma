@@ -14,9 +14,10 @@ typedef UIColor SyntaxerColor;
 typedef UIFont SyntaxerFont;
 #endif
 
-// No nullability annotations, as in both original headers: Swift imports these initializers and
-// `syntax:` as implicitly unwrapped, and callers use `guard let` / `!` on them. iOS -init returns nil
-// when grammars.dat is missing.
+// Nullability says what can be nil: `-init` (grammars.dat missing) and `syntax:` (no UTF-8 form). Everything else is
+// non-null, so Swift sees plain and optional types, not implicitly unwrapped ones.
+
+NS_ASSUME_NONNULL_BEGIN
 
 @interface SyntaxterTheme : NSObject
 @property (nonatomic, assign) BOOL dark;
@@ -25,18 +26,24 @@ typedef UIFont SyntaxerFont;
 @property (nonatomic, strong) SyntaxerFont *italicFont;
 @property (nonatomic, strong) SyntaxerFont *mediumFont;
 // Token colours by Prism type or alias. Nil uses the built-in light or dark palette, by `dark`.
-@property (nonatomic, strong) NSDictionary<NSString *, SyntaxerColor *> *colors;
+@property (nonatomic, strong) NSDictionary<NSString *, SyntaxerColor *> * _Nullable colors;
 // The built-in palettes (iOS).
--(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont;
+-(instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont;
 // The caller's palette (macOS).
--(id)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(NSDictionary<NSString *, SyntaxerColor *> *)colors;
+-(instancetype)initWithDark:(BOOL)dark textColor:(SyntaxerColor *)textColor textFont:(SyntaxerFont *)textFont italicFont:(SyntaxerFont *)italicFont mediumFont:(SyntaxerFont *)mediumFont themeKeys:(nullable NSDictionary<NSString *, SyntaxerColor *> *)colors;
 @end
 
 @interface Syntaxer : NSObject
 // Reads LibprismaBundle.bundle/grammars.dat next to the class's bundle. Nil if it is missing.
--(id)init;
+// NSObject declares `init` non-null; here it really can fail, and Swift has to see that.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wnullability"
+-(nullable instancetype)init;
+#pragma clang diagnostic pop
 // The contents of grammars.dat.
--(id)init:(NSData *)grammar;
+-(instancetype)init:(NSData *)grammar;
 // Nil when the code or the language has no UTF-8 form (a lone surrogate). Swift callers must not force-unwrap it.
--(NSAttributedString *)syntax:(NSString *)code language:(NSString *)language theme:(SyntaxterTheme *)theme;
+-(nullable NSAttributedString *)syntax:(NSString *)code language:(NSString *)language theme:(SyntaxterTheme *)theme;
 @end
+
+NS_ASSUME_NONNULL_END
