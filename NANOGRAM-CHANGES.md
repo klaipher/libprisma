@@ -17,6 +17,12 @@ used by Nanogram for iOS, macOS and Android. History: [CHANGELOG.md](CHANGELOG.m
 - Upstream: no. The CMake target defines `BOOST_REGEX_MAX_BLOCKS=1536` (PUBLIC). Builds that do not use CMake (iOS BUILD
   copts, macOS CodeSyntax target) must define it too, or long code blocks are highlighted less.
 
+### The start of the text in later searches
+- What: a greedy search that starts after the beginning of the text also passes `match_not_bob`, so `^` without the `m`
+  flag matches at the start of the text only, as in JavaScript.
+- Where: `libprisma/Highlight.h`, `Pattern::search`.
+- Upstream: no (the same fault is in 4ecbce0).
+
 ### Apple glue
 - Note: the header is annotated: `-init` and `syntax:` are nullable, the theme's initializers are unspecified, the rest is non-null (Swift sees plain and optional types).
 - What: `apple/Syntaxer.{h,mm}`, one Objective-C++ highlighter for iOS and macOS (replaces the two copies).
